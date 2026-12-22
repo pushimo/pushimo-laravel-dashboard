@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+parameters:
+    level: 8
+    phpVersion: 80100
+    paths:
+        - src
+    ignoreErrors:
+        # The view name is put together from the page, so it can't be checked here.
+        -
+            identifier: argument.type
+            message: '#view-string#'
+            path: src/Http/Controllers/Controller.php

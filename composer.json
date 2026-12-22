@@ -1,0 +1,45 @@
+{
+    "name": "pushimo/pushimo-laravel-dashboard",
+    "description": "Laravel notification dashboard for Pushimo: get errors, failed jobs, logins and your own events as push notifications on your phone, with history, usage and settings.",
+    "type": "library",
+    "license": "MIT",
+    "keywords": ["laravel", "laravel dashboard", "notification dashboard", "push notifications", "error alerts", "failed jobs", "monitoring", "alerts", "pushimo"],
+    "homepage": "https://pushimo.com/laravel-notification-dashboard/",
+    "support": {
+        "docs": "https://pushimo.com/laravel-notification-dashboard/",
+        "source": "https://github.com/pushimo/pushimo-laravel-dashboard",
+        "issues": "https://github.com/pushimo/pushimo-laravel-dashboard/issues",
+        "email": "support@pushimo.com"
+    },
+    "require": {
+        "php": ">=8.1",
+        "laravel/framework": "^10.0|^11.0|^12.0|^13.0",
+        "pushimo/pushimo-laravel": "^1.0"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.64",
+        "larastan/larastan": "^2.9|^3.0",
+        "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^10.5|^11.0|^12.0"
+    },
+    "autoload": {
+        "psr-4": { "Pushimo\\LaravelDashboard\\": "src/" }
+    },
+    "autoload-dev": {
+        "psr-4": { "Pushimo\\LaravelDashboard\\Tests\\": "tests/" }
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["Pushimo\\LaravelDashboard\\DashboardServiceProvider"]
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G",
+        "cs": "php-cs-fixer fix --dry-run --diff",
+        "cs-fix": "php-cs-fixer fix"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
