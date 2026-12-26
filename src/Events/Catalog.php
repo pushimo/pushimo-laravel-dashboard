@@ -110,6 +110,7 @@ class Catalog
         return match ($key) {
             History::CODE => 'Sent by your code',
             History::TEST => 'Test notification',
+            History::MANUAL => 'Sent by hand',
             default => $this->all()[$key]->label ?? Str::headline(Str::after($key, 'custom.')),
         };
     }
@@ -127,6 +128,6 @@ class Catalog
     {
         $event = $this->all()[$key] ?? null;
 
-        return $event === null ? ($key === History::CODE ? 'terminal' : 'bell') : $this->groups()[$event->group]['icon'];
+        return $event === null ? ([History::CODE => 'terminal', History::MANUAL => 'send'][$key] ?? 'bell') : $this->groups()[$event->group]['icon'];
     }
 }

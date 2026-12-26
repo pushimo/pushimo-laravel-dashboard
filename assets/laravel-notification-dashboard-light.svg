@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="t d" xmlns:c2pa="http://c2pa.org/manifest">
 <title id="t">Laravel notification dashboard by Pushimo</title>
 <desc id="d">A failed job, a new user and a new order in a Laravel app are marked as sent in the Pushimo dashboard, and each one arrives as a push notification on the phone.</desc>
 <style>

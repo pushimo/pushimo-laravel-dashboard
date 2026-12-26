@@ -22,7 +22,7 @@ use Pushimo\LaravelDashboard\Support\SafeCache;
 
 class DashboardServiceProvider extends ServiceProvider
 {
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.1.0';
 
     public function register(): void
     {
@@ -32,7 +32,7 @@ class DashboardServiceProvider extends ServiceProvider
         $this->app->scoped(Settings::class, static fn (Application $app) => new Settings($app->make('db'), $app->make(SafeCache::class), config('pushimo-dashboard.database_connection')));
         $this->app->scoped(AccountStatus::class, static fn (Application $app) => new AccountStatus($app, $app->make(Connection::class), $app->make(SafeCache::class), max(30, (int) config('pushimo-dashboard.account_ttl', 300))));
         $this->app->scoped(History::class, static fn () => new History(max(100, (int) config('pushimo-dashboard.history', 1000))));
-        foreach ([Preferences::class, Connection::class, Catalog::class, Access::class, Notifier::class, Listeners::class] as $class) {
+        foreach ([Preferences::class, Connection::class, Catalog::class, Access::class, HealthCheck::class, Notifier::class, Listeners::class] as $class) {
             $this->app->scoped($class);
         }
 

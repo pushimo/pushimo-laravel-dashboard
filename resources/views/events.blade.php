@@ -5,6 +5,7 @@
     @if (! $connected)
         <div class="pm-banner pm-banner--info"><span class="pm-banner__icon"><x-pushimo-dashboard::icon name="info" /></span><div class="pm-banner__body"><strong>Not connected yet</strong><p>You can choose events now. Alerts start once an API key is connected.</p></div><div class="pm-banner__actions"><x-pushimo-dashboard::button :href="route('pushimo-dashboard.home')" size="sm">Connect</x-pushimo-dashboard::button></div></div>
     @endif
+    @include('pushimo-dashboard::health')
     <x-pushimo-dashboard::form action="events.save" data-events>
         <section class="pm-card pm-ints">
             <header class="pm-ints__head"><div><h2>Choose your events</h2><p>Open a group to choose its notifications.</p></div><button type="button" class="pm-ints__all" data-all>Show all</button></header>

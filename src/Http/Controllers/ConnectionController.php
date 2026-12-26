@@ -6,8 +6,10 @@ namespace Pushimo\LaravelDashboard\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Pushimo\Exception\ConnectionException;
 use Pushimo\Exception\PushimoException;
 use Pushimo\Laravel\Pushimo;
+use Pushimo\LaravelDashboard\ConnectCode;
 use Pushimo\LaravelDashboard\Connection;
 use Pushimo\LaravelDashboard\Events\EventMessage;
 use Pushimo\LaravelDashboard\History;
@@ -16,31 +18,40 @@ use Pushimo\LaravelDashboard\Support\Text;
 
 class ConnectionController extends Controller
 {
-    public function connect(Request $request, Pushimo $pushimo): RedirectResponse
+    public function connect(Request $request, Pushimo $pushimo, ConnectCode $code): RedirectResponse
     {
         if ($this->connection->managedByEnv()) {
             return $this->back('home', 'The API key comes from PUSHIMO_API_KEY in your .env file. Change it there.', 'warning');
         }
         $key = $request->input('api_key');
         $key = \is_string($key) ? trim($key) : '';
-        if (($problem = Connection::problem($key)) !== null) {
+        $isCode = ConnectCode::looksLike($key);
+        if (!$isCode && ($problem = Connection::problem($key)) !== null) {
             return $this->back('home', $problem, 'danger');
         }
         try {
-            $account = $pushimo->withKey($key)->account();
+            $key = $isCode ? $code->redeem($key, $request->root()) : $code->exchange($key, $request->root());
         } catch (PushimoException $e) {
-            return $this->back('home', Text::error($e), 'danger');
+            return $this->back('home', $isCode && !$e instanceof ConnectionException ? $e->getMessage() : Text::error($e), 'danger');
         }
-        $this->connection->save($key);
-        $this->status->use($account);
+        $this->connection->save($key, own: true);
+        try {
+            $this->status->use($pushimo->withKey($key)->account());
+        } catch (PushimoException) {
+            // Connected all the same: the key is made. The page asks for the account again.
+        }
 
         return $this->back('home', 'Connected. Send yourself a test to see it on your phone.');
     }
 
-    public function disconnect(): RedirectResponse
+    public function disconnect(ConnectCode $code): RedirectResponse
     {
+        $own = $this->connection->ownKey();
         $this->status->forget();
         $this->connection->forget();
+        if ($own !== null) {
+            $code->revoke($own);
+        }
 
         return $this->back('home', 'Disconnected. The key is deleted here; your events and settings are kept.');
     }

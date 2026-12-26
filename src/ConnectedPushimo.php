@@ -58,7 +58,10 @@ class ConnectedPushimo extends Pushimo
             $this->status()->noteError($e);
             throw $e;
         }
-        $this->history->record($event, $message->title, 'sent', null, $priority, $result->devices, $uid);
+        // A task that is still open in the TODO list is not sent a second time: no line for it.
+        if ($event !== History::MANUAL || !$result->deduplicated || $result->devices !== 0) {
+            $this->history->record($event, $message->title, 'sent', null, $priority, $result->devices, $uid);
+        }
         $this->status()->noteSuccess($result->quota);
 
         return $result;

@@ -40,7 +40,7 @@
    php artisan pushimo-dashboard:install --email=you@example.com
    ```
 
-3. Open `https://your-app.com/pushimo`, paste your [API key](https://pushimo.com/dashboard/?tab=keys) and click **Connect**.
+3. Open `https://your-app.com/pushimo`, paste a one-time code from your [Pushimo dashboard](https://pushimo.com/dashboard/?tab=sites) (**Connect your website with a code**) or an [API key](https://pushimo.com/dashboard/?tab=keys), and click **Connect**.
 
 4. Click **Send test notification**. Your phone shows **It works!**
 
@@ -54,7 +54,9 @@ If your app caches its configuration, run `php artisan config:cache` again after
 </picture>
 
 - **Dashboard:** your plan, usage, linked phones and latest notifications, straight from your Pushimo account.
+- **Send a push:** write your own notification, choose the phones and send it, or send it as a TODO that stays on top until you complete it.
 - **Events:** one switch for each alert.
+- **Website Health Check** (paid [website plans](https://pushimo.com/pricing/#wordpress-plans)): Pushimo opens your app from outside every 5 minutes and alerts you when it goes down and when it is back, and before the SSL certificate or the domain name expires. Connect in the dashboard to use it, not with `PUSHIMO_API_KEY`.
 - **Notifications:** everything your app sent, with search and filters, and the reason when a push failed.
 - **Settings:** quiet hours, which phone gets what, and what the alerts may say.
 - **Help:** documentation, apps and contact.
@@ -175,6 +177,7 @@ Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 ## Troubleshooting
 
 - **403 on `/pushimo`.** Your user's e-mail address is not in `PUSHIMO_DASHBOARD_EMAILS`, or it is not verified yet. Run `php artisan config:clear` after a change.
+- **"This code was created for another address".** A code only works for the address you typed when you made it. Use the address you open the dashboard with.
 - **"Pushimo does not accept this API key".** Copy it again. It starts with `pak_live_`. The User Key (`PUSHIMO-…`) only links phones.
 - **Sent, but nothing on the phone.** Check that the phone is linked in the Pushimo app and allows its notifications.
 - **"Could not reach Pushimo".** Your server must be allowed to open connections to `api.pushimo.com`.
@@ -183,7 +186,7 @@ Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## Is it free?
 
-Yes. The dashboard is open source, and the Free plan of Pushimo includes 100 notifications a month. See [pricing](https://pushimo.com/pricing/) for more.
+Yes. The dashboard is open source, and the Free plan of Pushimo includes one website and 1,000 notifications a month. See [pricing](https://pushimo.com/pricing/#wordpress-plans) for more.
 
 ## Update and remove
 

@@ -32,7 +32,7 @@
                 <input type="hidden" name="has_phones" value="1">
                 <p class="pm-help pm-help--top">Pick no phone to send to all of them.</p>
                 <div class="pm-phones">
-                    @foreach ($catalog->groups() as $id => $group)
+                    @foreach ([Pushimo\LaravelDashboard\HealthCheck::GROUP => ['label' => 'Website Health Check', 'icon' => 'heartbeat']] + $catalog->groups() as $id => $group)
                         @php($chosen = $preferences->phones($id))
                         <fieldset class="pm-phones__row"><legend><x-pushimo-dashboard::icon :name="$group['icon']" :size="16" />{{ $group['label'] }}</legend><div class="pm-phones__opts">
                             @foreach ($phones as $phone)

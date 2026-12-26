@@ -64,7 +64,7 @@ final class AccessTest extends TestCase
     /** @return list<array{string}> */
     public static function actions(): array
     {
-        return [['connect'], ['disconnect'], ['refresh'], ['test'], ['theme'], ['events'], ['settings'], ['notifications/clear']];
+        return [['connect'], ['disconnect'], ['refresh'], ['test'], ['send'], ['theme'], ['events'], ['settings'], ['notifications/clear']];
     }
 
     public function testSecurityHeaders(): void

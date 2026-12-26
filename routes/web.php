@@ -7,6 +7,7 @@ use Pushimo\LaravelDashboard\Http\Controllers\ConnectionController;
 use Pushimo\LaravelDashboard\Http\Controllers\DashboardController;
 use Pushimo\LaravelDashboard\Http\Controllers\EventsController;
 use Pushimo\LaravelDashboard\Http\Controllers\NotificationsController;
+use Pushimo\LaravelDashboard\Http\Controllers\SendController;
 use Pushimo\LaravelDashboard\Http\Controllers\SettingsController;
 
 Route::get('/', [DashboardController::class, 'show'])->name('home');
@@ -18,8 +19,12 @@ Route::post('disconnect', [ConnectionController::class, 'disconnect'])->name('di
 Route::post('refresh', [ConnectionController::class, 'refresh'])->name('refresh');
 Route::post('test', [ConnectionController::class, 'test'])->name('test');
 
+Route::get('send', [SendController::class, 'show'])->name('send');
+Route::post('send', [SendController::class, 'send'])->name('send.now');
+
 Route::get('events', [EventsController::class, 'show'])->name('events');
 Route::post('events', [EventsController::class, 'save'])->name('events.save');
+Route::post('health', [EventsController::class, 'health'])->name('health');
 
 Route::get('notifications', [NotificationsController::class, 'show'])->name('notifications');
 Route::post('notifications/clear', [NotificationsController::class, 'clear'])->name('notifications.clear');

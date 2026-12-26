@@ -20,7 +20,7 @@ class NotificationsController extends Controller
         if (!$this->settings->available()) {
             return $this->page('notifications');
         }
-        $groups = ['' => 'All events'] + array_map(static fn (array $g): string => $g['label'], $catalog->groups()) + [History::CODE => 'Sent by your code', History::TEST => 'Tests'];
+        $groups = ['' => 'All events'] + array_map(static fn (array $g): string => $g['label'], $catalog->groups()) + [History::MANUAL => 'Sent by hand', History::CODE => 'Sent by your code', History::TEST => 'Tests'];
         $filter = [
             'status' => $this->choice($request, 'status', self::STATUSES),
             'group' => $this->choice($request, 'group', $groups),
@@ -29,7 +29,7 @@ class NotificationsController extends Controller
         ];
         $events = match ($filter['group']) {
             '' => [],
-            History::CODE, History::TEST => [$filter['group']],
+            History::MANUAL, History::CODE, History::TEST => [$filter['group']],
             default => array_keys(array_filter($catalog->all(), static fn ($e): bool => $e->group === $filter['group'])) ?: ['-'],
         };
 

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Pushimo\Exception\ConnectionException;
+use Pushimo\Http\Response;
 use Pushimo\LaravelDashboard\Connection;
 use Pushimo\LaravelDashboard\History;
 use Pushimo\LaravelDashboard\Preferences;
@@ -17,17 +18,21 @@ final class DashboardTest extends TestCase
 {
     public function testConnectChecksTheKeyAndStoresItEncrypted(): void
     {
+        $own = 'pak_live_' . str_repeat('b', 32);
+        $this->api->answers = [new Response(201, [], (string) json_encode(['data' => ['id' => 'key_1', 'label' => 'Laravel: localhost', 'api_key' => $own]]))];
         $this->admin()->post('/pushimo/connect', ['api_key' => ' ' . self::KEY . ' '])->assertRedirect('/pushimo');
 
-        self::assertSame('Bearer ' . self::KEY, $this->api->lastKey());
-        self::assertSame(self::KEY, $this->app->make(Connection::class)->key());
+        self::assertSame('Bearer ' . self::KEY, $this->api->requests[0]->headers['Authorization']);
+        self::assertSame(['shop_url' => 'http://localhost', 'platform' => 'laravel'], json_decode((string) $this->api->requests[0]->body, true));
+        self::assertSame('Bearer ' . $own, $this->api->lastKey());
+        self::assertSame($own, $this->app->make(Connection::class)->key(), 'The pasted key is swapped for a key of this app.');
         $stored = (string) DB::table(Settings::TABLE)->where('name', 'api_key')->value('value');
         self::assertNotSame('', $stored);
-        self::assertStringNotContainsString(self::KEY, $stored);
+        self::assertStringNotContainsString($own, $stored);
 
         $page = $this->get('/pushimo')->assertOk()->assertSee('Northwind Labs')->assertSee('API Pro')->assertSee('10,000')->assertSee('121');
-        self::assertStringNotContainsString(self::KEY, (string) $page->getContent());
-        self::assertCount(1, $this->api->requests, 'The account of the check is used, not asked for again.');
+        self::assertStringNotContainsString($own, (string) $page->getContent());
+        self::assertCount(2, $this->api->requests, 'The account of the check is used, not asked for again.');
     }
 
     public function testWrongKeysAreNotSaved(): void
@@ -41,7 +46,51 @@ final class DashboardTest extends TestCase
         $this->api->answers = [RecordingTransport::error(401, 'invalid_api_key')];
         $this->post('/pushimo/connect', ['api_key' => self::KEY]);
         self::assertStringContainsString('does not accept this API key', session('pushimo_toast')['text']);
+
+        $this->api->answers = [RecordingTransport::error(403, 'activation_limit_reached', 'Your plan allows 1 website, and it is already in use.')];
+        $this->post('/pushimo/connect', ['api_key' => self::KEY]);
+        self::assertSame('Your plan allows 1 website, and it is already in use.', session('pushimo_toast')['text']);
         self::assertFalse($this->app->make(Connection::class)->isConnected());
+    }
+
+    public function testConnectWithACode(): void
+    {
+        $code = 'pcc_' . str_repeat('a', 32);
+        $this->api->answers = [new Response(201, [], (string) json_encode(['data' => ['id' => 'key_1', 'label' => 'Laravel: localhost', 'api_key' => self::KEY]]))];
+        $this->admin()->post('/pushimo/connect', ['api_key' => ' ' . $code . ' '])->assertRedirect('/pushimo');
+
+        self::assertSame('http://127.0.0.1:9/v1/shops/connection', $this->api->requests[0]->url);
+        self::assertSame(['connect_code' => $code, 'shop_url' => 'http://localhost', 'platform' => 'laravel'], json_decode((string) $this->api->requests[0]->body, true));
+        self::assertSame(self::KEY, $this->app->make(Connection::class)->key());
+        $this->get('/pushimo')->assertSee('Northwind Labs');
+
+        $this->post('/pushimo/disconnect');
+        $last = end($this->api->requests);
+        self::assertSame(['DELETE', 'Bearer ' . self::KEY], [$last->method, $last->headers['Authorization']]);
+        self::assertFalse($this->app->make(Connection::class)->isConnected());
+    }
+
+    public function testRefusedCodesAreExplained(): void
+    {
+        $this->admin()->post('/pushimo/connect', ['api_key' => 'pcc_short']);
+        self::assertSame([], $this->api->requests);
+        self::assertStringContainsString('not complete', session('pushimo_toast')['text']);
+
+        $this->api->answers = [RecordingTransport::error(401, 'invalid_token', 'This connect code is unknown.')];
+        $this->post('/pushimo/connect', ['api_key' => 'pcc_' . str_repeat('a', 32)]);
+        self::assertSame('This connect code is unknown.', session('pushimo_toast')['text']);
+
+        $this->api->answers = [new ConnectionException('down', 'connection_error')];
+        $this->post('/pushimo/connect', ['api_key' => 'pcc_' . str_repeat('a', 32)]);
+        self::assertStringContainsString('Could not reach Pushimo', session('pushimo_toast')['text']);
+        self::assertFalse($this->app->make(Connection::class)->isConnected());
+    }
+
+    public function testAKeyPastedInVersion1IsNeverDeletedOnPushimo(): void
+    {
+        $this->connect();
+        $this->admin()->post('/pushimo/disconnect');
+        self::assertSame([], $this->api->requests);
     }
 
     public function testTheKeyInEnvWins(): void

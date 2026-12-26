@@ -1,7 +1,7 @@
 @php
     use Pushimo\LaravelDashboard\Http\Controllers\AssetController;
     $error = $account['error'] ?? null;
-    $nav = ['home' => 'Dashboard', 'events' => 'Events', 'notifications' => 'Notifications', 'settings' => 'Settings', 'help' => 'Help'];
+    $nav = ['home' => 'Dashboard', 'events' => 'Events', 'send' => 'Send a push', 'notifications' => 'Notifications', 'settings' => 'Settings', 'help' => 'Help'];
     $next = $theme === 'dark' ? 'light' : 'dark';
 @endphp
 <!DOCTYPE html>
@@ -38,9 +38,9 @@
         </div>
     </header>
     <nav class="pm-nav" aria-label="Pushimo">
-        @foreach ($nav as $name => $label)
+        @foreach ($connected ? $nav : array_diff_key($nav, ['send' => 1]) as $name => $label)
             @php($active = request()->routeIs('pushimo-dashboard.' . $name))
-            <a href="{{ route('pushimo-dashboard.' . $name) }}" class="pm-nav__item{{ $active ? ' is-active' : '' }}" @if ($active) aria-current="page" @endif>{{ $label }}</a>
+            <a href="{{ route('pushimo-dashboard.' . $name) }}" class="pm-nav__item{{ $active ? ' is-active' : '' }}" @if ($active) aria-current="page" @endif>@if ($name === 'events')<x-pushimo-dashboard::icon name="zap" :size="16" class="pm-nav__icon" />@endif{{ $label }}</a>
         @endforeach
     </nav>
     <main class="pm-main">

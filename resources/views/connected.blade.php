@@ -64,31 +64,19 @@
     </section>
 @endif
 
-<section @class(['pm-card', 'pm-card--list' => $latest->isNotEmpty()])>
-    <div class="pm-card__head"><h2>Recent notifications</h2>@if ($latest->isNotEmpty())<x-pushimo-dashboard::link :href="route('pushimo-dashboard.notifications')">All notifications</x-pushimo-dashboard::link>@endif</div>
-    @if ($latest->isEmpty())
-        <div class="pm-empty"><span class="pm-empty__icon"><x-pushimo-dashboard::icon name="inbox" :size="22" /></span><h3>No notifications yet</h3><p>When an event you turned on happens, it shows up here. Send a test to see it work.</p>
-            <x-pushimo-dashboard::form action="test"><x-pushimo-dashboard::button icon="bell">Send test notification</x-pushimo-dashboard::button></x-pushimo-dashboard::form></div>
-    @else
-        <ul class="pm-feed">
-            @foreach ($latest as $row)
-                <li><span class="pm-feed__icon"><x-pushimo-dashboard::icon :name="$catalog->icon($row->event)" :size="16" /></span><div class="pm-feed__body"><strong>{{ $row->title }}</strong><span class="pm-muted">{{ $catalog->about($row->event, $row->title) }} · <x-pushimo-dashboard::time :at="$row->created_at" /></span></div><x-pushimo-dashboard::status :status="$row->status" /></li>
-            @endforeach
-        </ul>
-    @endif
-</section>
+@include('pushimo-dashboard::apps')
 
 <div class="pm-pair">
     <section class="pm-card pm-card--compact">
         <h2 class="pm-card__title">Quick links</h2>
         <ul class="pm-quick">
+            <li><a href="{{ route('pushimo-dashboard.send') }}"><x-pushimo-dashboard::icon name="send" :size="16" /><span>Send a push</span></a></li>
             <li><x-pushimo-dashboard::form action="test"><button type="submit"><x-pushimo-dashboard::icon name="bell" :size="16" /><span>Send test notification</span></button></x-pushimo-dashboard::form></li>
             @foreach ([
                 ['sliders', 'Choose events', route('pushimo-dashboard.events'), false],
                 ['history', 'Notification history', route('pushimo-dashboard.notifications'), false],
                 ['grid', 'Pushimo dashboard', $links['dashboard'], true],
                 ['phone', 'Get the phone app', $links['app'], true],
-                ['devices', 'Get Pushimo Desktop', $links['desktop'], true],
                 ['book', 'Documentation', $links['docs'], true],
             ] as [$icon, $label, $url, $external])
                 <li><a href="{{ $url }}" @if ($external) target="_blank" rel="noopener noreferrer" @endif><x-pushimo-dashboard::icon :name="$icon" :size="16" /><span>{{ $label }}</span>@if ($external)<x-pushimo-dashboard::icon name="external" :size="13" class="pm-quick__ext" />@endif</a></li>
@@ -105,7 +93,21 @@
             <dt>Last checked</dt><dd>{{ ! $known ? 'never' : (now()->getTimestamp() - $account['checked'] < 60 ? 'just now' : Carbon::createFromTimestamp($account['checked'])->diffForHumans()) }} <x-pushimo-dashboard::form action="refresh"><button type="submit" class="pm-textbtn">Check again</button></x-pushimo-dashboard::form></dd>
         </dl>
         @if (! $connection->managedByEnv())
-            <div class="pm-card__foot"><x-pushimo-dashboard::form action="disconnect" confirm="Disconnect this app from Pushimo? Alerts stop until you paste a key again."><x-pushimo-dashboard::button variant="danger-ghost" size="sm">Disconnect</x-pushimo-dashboard::button></x-pushimo-dashboard::form></div>
+            <div class="pm-card__foot"><x-pushimo-dashboard::form action="disconnect" confirm="Disconnect this app from Pushimo? Alerts stop until you connect it again."><x-pushimo-dashboard::button variant="danger-ghost" size="sm">Disconnect</x-pushimo-dashboard::button></x-pushimo-dashboard::form></div>
         @endif
     </section>
 </div>
+
+<section @class(['pm-card', 'pm-card--list' => $latest->isNotEmpty()])>
+    <div class="pm-card__head"><h2>Recent notifications</h2>@if ($latest->isNotEmpty())<x-pushimo-dashboard::link :href="route('pushimo-dashboard.notifications')">All notifications</x-pushimo-dashboard::link>@endif</div>
+    @if ($latest->isEmpty())
+        <div class="pm-empty"><span class="pm-empty__icon"><x-pushimo-dashboard::icon name="inbox" :size="22" /></span><h3>No notifications yet</h3><p>When an event you turned on happens, it shows up here. Send a test to see it work.</p>
+            <x-pushimo-dashboard::form action="test"><x-pushimo-dashboard::button icon="bell">Send test notification</x-pushimo-dashboard::button></x-pushimo-dashboard::form></div>
+    @else
+        <ul class="pm-feed">
+            @foreach ($latest as $row)
+                <li><span class="pm-feed__icon"><x-pushimo-dashboard::icon :name="$catalog->icon($row->event)" :size="16" /></span><div class="pm-feed__body"><strong>{{ $row->title }}</strong><span class="pm-muted">{{ $catalog->about($row->event, $row->title) }} · <x-pushimo-dashboard::time :at="$row->created_at" /></span></div><x-pushimo-dashboard::status :status="$row->status" /></li>
+            @endforeach
+        </ul>
+    @endif
+</section>

@@ -16,6 +16,7 @@ class History
     /** "event" of a push sent by the app's own code. */
     public const CODE = 'code';
     public const TEST = 'test';
+    public const MANUAL = 'pushimo.manual';
 
     public function __construct(private readonly int $keep = 1000)
     {
